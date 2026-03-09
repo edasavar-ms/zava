@@ -43,10 +43,10 @@ Build a comprehensive Fabric demo environment that showcases as many Fabric feat
 ### 🎯 Next Up
 5. **Semantic Model** — "Zava Retail" semantic model over the mirrored data
    - **Status**: Setting up Power BI Desktop (need older version for Direct Lake support)
-   - **Connection**: SQL analytics endpoint → workspace "Zava" → "zava-pg" → DirectQuery mode
+   - **Connection**: SQL analytics endpoint → workspace "Zava" → "zava-pg" → Direct Lake mode
    - **Tables to import**: stores, customers, categories, product_types, products, orders, order_items, inventory (skip embedding tables)
    - **Save as**: .pbip project file in `powerbi/` folder named "Zava Retail"
-   - **After tables load**: Set up relationships, DAX measures (Revenue, Cost, Gross Profit, Margin %, Orders, Units, AOV, Discounts, Inventory), Date table, then publish to Fabric (becomes Direct Lake automatically)
+   - **After tables load**: Set up relationships, DAX measures (Revenue, Cost, Gross Profit, Margin %, Orders, Units, AOV, Discounts, Inventory), Date table, then publish to Fabric
 6. **Power BI Reports** — Build retail analytics reports using Power BI Desktop project files (.pbip), stored in the `powerbi/` folder of the repo
 7. **Git Integration** — Connect the Fabric workspace to the `zava` GitHub repo for source control of Fabric artifacts
 

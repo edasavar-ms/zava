@@ -2,7 +2,7 @@
 
 > **Power BI Desktop → Microsoft Fabric (Direct Lake)**
 >
-> This guide walks you through building the **"Zava Retail"** semantic model from scratch in Power BI Desktop, connecting to the Fabric SQL analytics endpoint, and publishing to the Fabric workspace. On publish, the model automatically upgrades from DirectQuery to **Direct Lake** — no special configuration required.
+> This guide walks you through building the **"Zava Retail"** semantic model in Power BI Desktop using **Direct Lake** mode, connecting directly to the mirrored data in OneLake via the Fabric SQL analytics endpoint, and publishing to the Fabric workspace.
 
 ---
 
@@ -72,9 +72,9 @@ For detailed query patterns and data exploration, see [`TSQL_EXAMPLES.md`](./TSQ
    |---|---|
    | **Server** | _(paste the SQL analytics endpoint connection string from step 2.1)_ |
    | **Database (optional)** | `zava-pg` |
-   | **Data Connectivity mode** | **DirectQuery** |
+   | **Data Connectivity mode** | **Direct Lake** |
 
-   > ⚠️ **Important:** Select **DirectQuery**, not Import. When published to Fabric, this automatically converts to Direct Lake mode.
+   > ⚠️ **Important:** Select **Direct Lake** mode. This reads directly from the OneLake Parquet files — no data import, no gateway, no query delegation to SQL.
 
 5. Click **OK**.
 6. If prompted for authentication, select **Microsoft account**, sign in with your Entra ID credentials, and click **Connect**.
@@ -105,7 +105,7 @@ Select **only** these 8 tables (skip any embedding or system tables):
 1. Click on each table in the Navigator to preview the data and confirm the columns look correct.
 2. Click **Load** (not "Transform Data" — we want the raw tables as-is since the mirrored data is already clean).
 
-You should see a brief loading progress bar. Since this is DirectQuery, the data is not physically imported — Power BI creates metadata connections to each table.
+You should see a brief loading progress bar. In Direct Lake mode, Power BI reads directly from the OneLake Parquet files with no data import or gateway required.
 
 ### Expected Row Counts (approximate)
 
@@ -608,13 +608,11 @@ powerbi/
 
 ### 12.2 — What Happens on Publish
 
-When your DirectQuery model (connected to the SQL analytics endpoint) is published to a Fabric workspace that contains the corresponding mirrored database:
+Your Direct Lake model is published to the Fabric workspace:
 
-- **Fabric automatically converts the storage mode to Direct Lake.** This means queries read directly from the Parquet files in OneLake — no data import, no gateway, no query delegation to SQL.
+- **Queries read directly from the Parquet files in OneLake** — no data import, no gateway, no query delegation to SQL.
 - The semantic model appears in the workspace alongside the `zava-pg` mirrored database.
-- Refresh is automatic — as CDC mirroring updates the Parquet files, the semantic model sees the new data.
-
-> **No special configuration is needed for Direct Lake.** The conversion is automatic as long as the SQL analytics endpoint and the semantic model are in the same Fabric workspace.
+- Refresh is automatic — as CDC mirroring updates the Parquet files, the semantic model sees the new data immediately.
 
 ---
 
