@@ -216,6 +216,7 @@ ADDCOLUMNS(
     "MonthName", FORMAT([Date], "MMMM"),
     "MonthShort", FORMAT([Date], "MMM"),
     "MonthYear", FORMAT([Date], "MMM YYYY"),
+    "MonthYearSort", YEAR([Date]) * 100 + MONTH([Date]),
     "DayOfWeek", WEEKDAY([Date], 2),
     "DayName", FORMAT([Date], "dddd"),
     "WeekNumber", WEEKNUM([Date], 2),
@@ -255,15 +256,23 @@ Months need to sort by number, not alphabetically (so "February" comes after "Ja
 4. Click the **MonthShort** column.
 5. Go to **Column tools** → **Sort by column** → select **Month**.
 6. Click the **MonthYear** column.
-7. Go to **Column tools** → **Sort by column** → select **Date** (or create a numeric YYYYMM sort key).
+7. Go to **Column tools** → **Sort by column** → select **MonthYearSort**.
 8. Click the **DayName** column.
 9. Go to **Column tools** → **Sort by column** → select **DayOfWeek**.
+
+### 6.5 — Hide Sort-Key Columns
+
+Hide columns that are only used for sorting (right-click → **Hide in report view**):
+
+- `Month` (number)
+- `DayOfWeek` (number)
+- `MonthYearSort`
 
 ---
 
 ## 7. Create DAX Measures
 
-We'll organize all measures in a dedicated **Measures** table to keep them separate from table columns.
+We'll organize all measures in a dedicated **Measures Table** to keep them separate from table columns.
 
 ### 7.1 — Create the Measures Table
 
@@ -271,7 +280,7 @@ We'll organize all measures in a dedicated **Measures** table to keep them separ
 2. Enter:
 
 ```dax
-Measures = ROW("placeholder", 0)
+Measures Table = ROW("placeholder", 0)
 ```
 
 3. Once created, **hide** the `placeholder` column (right-click → **Hide in report view**).
@@ -280,7 +289,7 @@ Measures = ROW("placeholder", 0)
 
 ### 7.2 — Add Measures
 
-For each measure below, select the **Measures** table in the Data pane, then go to **Modeling** → **New measure** and enter the DAX formula.
+For each measure below, select the **Measures Table** in the Data pane, then go to **Modeling** → **New measure** and enter the DAX formula.
 
 ---
 
@@ -397,7 +406,7 @@ Revenue MoM = CALCULATE([Revenue], DATEADD('Date'[Date], -1, MONTH))
 
 To group measures logically in the Data pane:
 
-1. In **Data view** or **Report view**, select a measure in the **Measures** table.
+1. In **Data view** or **Report view**, select a measure in the **Measures Table**.
 2. In the **Properties** pane (right side), set the **Display folder** field.
 
 | Display Folder | Measures |
@@ -490,14 +499,7 @@ Hide columns that are needed for relationships or internal logic but should not 
 | `inventory` | `product_id` | Foreign key |
 | `Date` | `FiscalYear` | Same as Year (hide to reduce clutter) |
 
-> **Note:** Hidden columns are still available for use in DAX formulas and relationships — they just don't show up in the report field list. Keep `IsWeekend` and sort-key columns (`Month`, `DayOfWeek`, `WeekNumber`) hidden too since they are used for sorting, not direct display.
-
-### Additional Date Table Columns to Hide
-
-| Column | Reason |
-|---|---|
-| `Month` (number) | Used as sort key only |
-| `DayOfWeek` (number) | Used as sort key only |
+> **Note:** Hidden columns are still available for use in DAX formulas and relationships — they just don't show up in the report field list. Sort-key columns (`Month`, `DayOfWeek`, `MonthYearSort`) should already be hidden from Step 6.5.
 
 ---
 
@@ -560,7 +562,7 @@ powerbi/
 │   │   ├── model.tmdl
 │   │   ├── tables/
 │   │   │   ├── Date.tmdl
-│   │   │   ├── Measures.tmdl
+│   │   │   ├── Measures Table.tmdl
 │   │   │   ├── order_items.tmdl
 │   │   │   ├── orders.tmdl
 │   │   │   ├── stores.tmdl
@@ -611,7 +613,7 @@ Since the semantic model lives in Fabric and you edit via a live connection, the
 
 ## Appendix: Complete Measure Reference
 
-All measures are housed in the **Measures** table.
+All measures are housed in the **Measures Table**.
 
 ### Revenue & Cost
 
@@ -674,4 +676,4 @@ All measures are housed in the **Measures** table.
 
 ---
 
-_Last updated: July 2025_
+_Last updated: March 2026_
