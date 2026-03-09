@@ -1,16 +1,16 @@
 # Zava Retail — Semantic Model Build Guide
 
-> **Power BI Desktop → Microsoft Fabric (Direct Lake)**
+> **Microsoft Fabric (Direct Lake) → Power BI Desktop → Source Control**
 >
-> This guide walks you through building the **"Zava Retail"** semantic model in Power BI Desktop using **Direct Lake** mode, connecting directly to the mirrored data in OneLake via the Fabric SQL analytics endpoint, and publishing to the Fabric workspace.
+> This guide walks you through building the **"Zava Retail"** semantic model. The model is created in the **Fabric web portal** (Direct Lake mode), then opened in **Power BI Desktop** for editing, and exported as a **.pbip** project file for source control.
 
 ---
 
 ## Table of Contents
 
 1. [Prerequisites](#1-prerequisites)
-2. [Connect to the Fabric SQL Analytics Endpoint](#2-connect-to-the-fabric-sql-analytics-endpoint)
-3. [Select and Import Tables](#3-select-and-import-tables)
+2. [Create the Semantic Model in Fabric](#2-create-the-semantic-model-in-fabric)
+3. [Open in Power BI Desktop](#3-open-in-power-bi-desktop)
 4. [Configure the Model Layout](#4-configure-the-model-layout)
 5. [Set Up Relationships (Star Schema)](#5-set-up-relationships-star-schema)
 6. [Create the Date Table (DAX)](#6-create-the-date-table-dax)
@@ -18,10 +18,9 @@
 8. [Format Columns and Measures](#8-format-columns-and-measures)
 9. [Hide Technical Columns](#9-hide-technical-columns)
 10. [Validate the Model](#10-validate-the-model)
-11. [Save as Power BI Project (.pbip)](#11-save-as-power-bi-project-pbip)
-12. [Publish to Fabric](#12-publish-to-fabric)
-13. [Post-Publish: Direct Lake Verification](#13-post-publish-direct-lake-verification)
-14. [Appendix: Complete Measure Reference](#appendix-complete-measure-reference)
+11. [Export as Power BI Project (.pbip)](#11-export-as-power-bi-project-pbip)
+12. [Ongoing Workflow](#12-ongoing-workflow)
+13. [Appendix: Complete Measure Reference](#appendix-complete-measure-reference)
 
 ---
 
@@ -29,7 +28,7 @@
 
 | Requirement | Details |
 |---|---|
-| **Power BI Desktop** | June 2024 or later (for `.pbip` support and Fabric connectors) |
+| **Power BI Desktop** | June 2024 or later (for `.pbip` export and Fabric connectors) |
 | **Fabric workspace access** | Member or Contributor role on the **"Zava"** workspace |
 | **Mirrored database** | `zava-pg` must be running with CDC mirroring active |
 | **Entra ID (Azure AD) account** | Your Microsoft account must have access to the SQL analytics endpoint |
@@ -46,48 +45,22 @@ For detailed query patterns and data exploration, see [`TSQL_EXAMPLES.md`](./TSQ
 
 ---
 
-## 2. Connect to the Fabric SQL Analytics Endpoint
+## 2. Create the Semantic Model in Fabric
 
-### 2.1 — Find the SQL Analytics Endpoint Connection String
+Direct Lake semantic models must be created in the **Fabric web portal** first — they cannot be created directly from Power BI Desktop.
+
+### 2.1 — Create the Model
 
 1. Open the [Microsoft Fabric portal](https://app.fabric.microsoft.com).
 2. Navigate to the **Zava** workspace.
-3. Locate the **`zava-pg`** mirrored database.
-4. Click on the **SQL analytics endpoint** item (it has a different icon from the mirrored database).
-5. In the toolbar, click **Copy SQL connection string**. It will look something like:
-   ```
-   xxxxxxxxxxxx.datawarehouse.fabric.microsoft.com
-   ```
+3. Click **+ New item** → **Semantic model**.
+4. Name it **Zava Retail**.
+5. Select the **`zava-pg`** SQL analytics endpoint as the data source.
+6. The storage mode will automatically be set to **Direct Lake**.
 
-### 2.2 — Connect from Power BI Desktop
+### 2.2 — Select Tables
 
-1. Open **Power BI Desktop**.
-2. On the Home ribbon, click **Get Data** → **More…**
-3. In the Get Data dialog, search for **"SQL Server database"** and select it. Click **Connect**.
-
-   > **Why SQL Server?** The Fabric SQL analytics endpoint is TDS-compatible. You connect to it the same way you would connect to any SQL Server.
-
-4. In the connection dialog, enter:
-   | Field | Value |
-   |---|---|
-   | **Server** | _(paste the SQL analytics endpoint connection string from step 2.1)_ |
-   | **Database (optional)** | `zava-pg` |
-   | **Data Connectivity mode** | **Direct Lake** |
-
-   > ⚠️ **Important:** Select **Direct Lake** mode. This reads directly from the OneLake Parquet files — no data import, no gateway, no query delegation to SQL.
-
-5. Click **OK**.
-6. If prompted for authentication, select **Microsoft account**, sign in with your Entra ID credentials, and click **Connect**.
-
----
-
-## 3. Select and Import Tables
-
-### 3.1 — Choose Tables
-
-In the **Navigator** window, expand `zava-pg` → `retail` schema. You will see all tables from the mirrored database.
-
-Select **only** these 8 tables (skip any embedding or system tables):
+In the table selection screen, choose **only** these 8 tables from the `retail` schema:
 
 - [x] `retail.stores`
 - [x] `retail.customers`
@@ -100,12 +73,7 @@ Select **only** these 8 tables (skip any embedding or system tables):
 
 > **Do NOT select:** Any tables ending in `_embeddings`, any `dbo` schema tables, or system views.
 
-### 3.2 — Preview & Load
-
-1. Click on each table in the Navigator to preview the data and confirm the columns look correct.
-2. Click **Load** (not "Transform Data" — we want the raw tables as-is since the mirrored data is already clean).
-
-You should see a brief loading progress bar. In Direct Lake mode, Power BI reads directly from the OneLake Parquet files with no data import or gateway required.
+Click **Create** to generate the semantic model.
 
 ### Expected Row Counts (approximate)
 
@@ -119,6 +87,29 @@ You should see a brief loading progress bar. In Direct Lake mode, Power BI reads
 | `orders` | ~197,000 |
 | `order_items` | ~414,000 |
 | `inventory` | 3,392 |
+
+---
+
+## 3. Open in Power BI Desktop
+
+### 3.1 — Open the Live Model
+
+1. In the Fabric portal, open the **Zava Retail** semantic model.
+2. Click **Open in Power BI Desktop** (or from Power BI Desktop: **File** → **Open report** → connect to the Fabric workspace and select the model).
+3. Power BI Desktop opens with a **live connection** to the Fabric semantic model. Any changes you make will sync back to Fabric.
+
+### 3.2 — Export as .pbip (for source control)
+
+1. In Power BI Desktop, go to **File** → **Export** → **Power BI Project (.pbip)**.
+2. Navigate to your repo's `powerbi/` folder:
+   ```
+   <repo-root>\powerbi\
+   ```
+3. Enter file name: **Zava Retail**.
+4. When prompted, select **Keep connected to current semantic model**.
+5. Click **Save**.
+
+> **Note:** You are now editing the live Fabric semantic model through Power BI Desktop, with the .pbip files exported for source control. Continue with the steps below to build out the model.
 
 ---
 
@@ -544,29 +535,22 @@ Delete test visuals after validation.
 
 ---
 
-## 11. Save as Power BI Project (.pbip)
+## 11. Export as Power BI Project (.pbip)
 
-The `.pbip` format creates a source-control-friendly folder structure with TMDL (Tabular Model Definition Language) files.
+After completing your model changes, re-export to update the .pbip files for source control.
 
-### 11.1 — Enable PBIP Format (if not already enabled)
+### 11.1 — Export
 
-1. Go to **File** → **Options and settings** → **Options**.
-2. Under **Preview features**, check **Power BI Project (.pbip) save option** (if available — this is GA in recent versions).
-3. Click **OK** and restart Power BI Desktop if prompted.
+1. In Power BI Desktop, go to **File** → **Export** → **Power BI Project (.pbip)**.
+2. Navigate to your repo's `powerbi/` folder:
+   ```
+   <repo-root>\powerbi\
+   ```
+3. Enter file name: **Zava Retail**.
+4. When prompted, select **Keep connected to current semantic model**.
+5. Click **Save**.
 
-### 11.2 — Save
-
-1. Go to **File** → **Save as**.
-2. In the Save dialog:
-   - Navigate to your repo's `powerbi/` folder:
-     ```
-     <repo-root>\powerbi\
-     ```
-   - Set **Save as type** to **Power BI Project (*.pbip)**
-   - Enter file name: **`Zava Retail`**
-3. Click **Save**.
-
-This creates the following structure:
+This creates (or updates) the following structure:
 
 ```
 powerbi/
@@ -597,35 +581,29 @@ powerbi/
 
 ---
 
-## 12. Publish to Fabric
+## 12. Ongoing Workflow
 
-### 12.1 — Publish
+Since the semantic model lives in Fabric and you edit via a live connection, the workflow is:
 
-1. In Power BI Desktop, go to **Home** → **Publish**.
-2. Select the **Zava** workspace.
-3. Click **Select**.
-4. Wait for the publish to complete. You should see a success message with a link to the dataset.
+### Making Changes
+1. Open the **Zava Retail** semantic model in **Power BI Desktop** (via the Fabric portal or the `.pbip` file).
+2. Make your changes (add measures, update relationships, etc.).
+3. Changes are **saved to Fabric automatically** via the live connection.
+4. Re-export: **File** → **Export** → **Power BI Project (.pbip)** to update the source-controlled files.
+5. Commit and push the updated `.pbip` files to Git.
 
-### 12.2 — What Happens on Publish
+### Direct Lake — How It Works
+- The semantic model reads directly from the **Parquet files in OneLake** — no data import, no gateway, no query delegation to SQL.
+- As CDC mirroring updates the Parquet files from PostgreSQL, the semantic model sees the new data automatically.
+- The model appears in the **Zava** workspace alongside the `zava-pg` mirrored database.
 
-Your Direct Lake model is published to the Fabric workspace:
-
-- **Queries read directly from the Parquet files in OneLake** — no data import, no gateway, no query delegation to SQL.
-- The semantic model appears in the workspace alongside the `zava-pg` mirrored database.
-- Refresh is automatic — as CDC mirroring updates the Parquet files, the semantic model sees the new data immediately.
-
----
-
-## 13. Post-Publish: Direct Lake Verification
-
+### Verifying Direct Lake Status
 1. Open the **Zava** workspace in the Fabric portal.
 2. Click the **Zava Retail** semantic model.
 3. Go to **Settings** (gear icon) → **Manage Direct Lake**.
 4. Verify the status shows **Direct Lake** mode and the tables are mapped correctly.
-5. If any tables show a warning, click **Refresh** to re-sync.
 
-### Testing in Fabric
-
+### Testing
 1. From the semantic model, click **Create a report** → **Auto-create** to generate a quick validation report.
 2. Alternatively, open the model in the **Web modeling** experience to verify relationships, measures, and table structures.
 
