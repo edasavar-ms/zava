@@ -38,10 +38,15 @@ Build a comprehensive Fabric demo environment that showcases as many Fabric feat
 1. **PostgreSQL database** — Created and restored on Azure (`zava-pg`), fully verified
 2. **Git repo** — `zava` repo created with curated files, reference data, personas, schema docs, T-SQL examples
 3. **Order simulator** — Ready to run for live CDC data flow
+4. **Fabric Mirroring** — PostgreSQL mirrored into OneLake (CDC-based, near real-time)
 
 ### 🎯 Next Up
-4. **Fabric Mirroring** — Mirror the PostgreSQL database into OneLake via Fabric Mirroring (CDC-based, near real-time)
-5. **Semantic Model** — Create a semantic model over the mirrored data for Power BI
+5. **Semantic Model** — "Zava Retail" semantic model over the mirrored data
+   - **Status**: Setting up Power BI Desktop (need older version for Direct Lake support)
+   - **Connection**: SQL analytics endpoint → workspace "Zava" → "zava-pg" → DirectQuery mode
+   - **Tables to import**: stores, customers, categories, product_types, products, orders, order_items, inventory (skip embedding tables)
+   - **Save as**: .pbip project file in `powerbi/` folder named "Zava Retail"
+   - **After tables load**: Set up relationships, DAX measures (Revenue, Cost, Gross Profit, Margin %, Orders, Units, AOV, Discounts, Inventory), Date table, then publish to Fabric (becomes Direct Lake automatically)
 6. **Power BI Reports** — Build retail analytics reports using Power BI Desktop project files (.pbip), stored in the `powerbi/` folder of the repo
 7. **Git Integration** — Connect the Fabric workspace to the `zava` GitHub repo for source control of Fabric artifacts
 
