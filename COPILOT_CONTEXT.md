@@ -49,12 +49,13 @@ Build a comprehensive Fabric demo environment that showcases as many Fabric feat
    - Seed script: `seed_bigquery.py`
 7. **Fabric Mirroring (BigQuery)** — BigQuery mirrored into OneLake as `zava-bigquery`
 8. **IoT Sensor Simulator** — `simulate_iot.py` sends temperature, foot traffic, and energy readings for all 8 stores to Fabric Eventstream `zava-iot-sensors`
-   - Eventstream source: Custom endpoint `iot-sensor-feed`
+   - Eventstream source: Custom endpoint `iot-sensor-feed` (SAS key auth)
+   - Connection string stored in `.env.local` (gitignored)
    - 3 sensor types × 8 stores × 3 locations = ~69 events per batch
    - Supports continuous mode with configurable interval and alert rate
+9. **Eventhouse / KQL Database** — `zava-iot` Eventhouse with `SensorReadings` table, fed from Eventstream destination `kql-iot-data`
 
 ### 🎯 Next Up
-9. **Eventhouse / KQL Database** — Route Eventstream to KQL database for real-time IoT queries
 10. **Semantic Model Enhancements** — Add BigQuery tables (customer_segments, campaign_performance, web_analytics) to the semantic model with relationships and new measures
 11. **Business Descriptions** — Add natural language descriptions to all tables, columns, and measures in the semantic model (critical for AI-readiness / ontology story)
 12. **Analytics Data Agent** — Fabric AI agent connected to the unified semantic model for executive/analyst questions
